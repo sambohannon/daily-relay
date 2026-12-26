@@ -2,7 +2,9 @@
 
 Make a newspaper in your browser. Pick a name, choose the sections, and put your own story above the fold. The finished edition is one HTML file you can send to a friend.
 
-**[Download the newspaper](https://github.com/sambohannon/daily-relay/raw/refs/heads/main/index.html)** and open the file in a browser. No account, installation, or API key required.
+**[Try the editor in your browser](https://sambohannon.github.io/daily-relay/)** · [Download a copy](https://github.com/sambohannon/daily-relay/raw/refs/heads/main/index.html)
+
+No account, installation, or API key required.
 
 ![The illustrated front page, with a lead story and four shorter briefs](preview.png)
 
