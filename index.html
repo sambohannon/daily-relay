@@ -1,0 +1,353 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'">
+<title>The Daily Relay — Technology &amp; Culture</title>
+<style>
+:root{--bg:#f6f3ea;--ink:#1b201e;--muted:#585b53;--line:#b9b6aa;--accent:#a83420;--serif:Georgia,'FreeSerif','Times New Roman',serif;--sans:Arial,'FreeSans',sans-serif}
+:root.dark{--bg:#191b1a;--ink:#f1ecdc;--muted:#c1bdaf;--line:#53554e;--accent:#ff896c;color-scheme:dark}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--ink);margin:0 auto;width:min(92%,1240px);font:18px var(--serif)}
+button,input,select{color:inherit;background:transparent;border:0;font:inherit;cursor:pointer;padding:0}button{text-align:left}button:hover,a:hover,.story:hover h2{color:var(--accent)}button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button svg{width:19px;height:19px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.top,.line,.meta,.row,nav,.name{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.top,.meta,nav,.tiny,.kicker,footer,select,.tools,input{font:600 12px var(--sans)}
+.top{padding:14px 0;border-bottom:1px solid var(--line)}.top button{display:flex;align-items:center;gap:7px}.top .row{gap:20px}
+.name{justify-content:center;padding:23px 0 17px;gap:3.5vw}.name button{font:bold clamp(47px,8.2vw,118px)/.95 var(--serif);letter-spacing:-.065em;white-space:nowrap}.name i{font-weight:400}
+.orn{font-size:24px;color:var(--accent)}.meta,.tiny,.kicker,footer{text-transform:uppercase;letter-spacing:1.4px;font-size:11px}
+.meta{border-bottom:4px double;padding:6px 0 9px}.meta b{color:var(--accent)}nav{justify-content:center;gap:clamp(16px,2.5vw,40px);border-bottom:1px solid;white-space:nowrap;overflow:auto;font-size:14px;scrollbar-width:thin}
+nav button{padding:14px 0 11px;border-bottom:3px solid transparent}nav .active{color:var(--accent);border-color:currentColor}
+.front{display:grid;grid-template-columns:2.12fr 1fr;margin:27px 0 30px;gap:27px}.lead{min-width:0}.rail{border-left:1px solid var(--line);padding-left:27px}
+canvas{width:100%;display:block;cursor:pointer;aspect-ratio:1200/490}.dark canvas{filter:brightness(.83)}
+.kicker{color:var(--accent);display:flex;align-items:center;gap:8px}.story{position:relative;min-width:0;padding:17px 0}.story>.line{margin-bottom:6px;gap:5px}
+.save{padding:4px}.save.on svg{fill:var(--accent);stroke:var(--accent)}
+.story .open{width:100%;display:block}.story h2,h3,p{margin:0}h2{font-size:26px;line-height:1.07;letter-spacing:-.025em;text-wrap:pretty}
+.lead h2{font-size:clamp(38px,4.25vw,65px);letter-spacing:-.045em;line-height:1.01}.lead .story{padding-bottom:0}
+p{line-height:1.38;color:var(--muted);margin-top:10px}.lead p{font-size:21px;max-width:68ch}.by{display:block;color:var(--muted);font:12px var(--sans);margin-top:12px}
+.bar{border-top:3px solid;border-bottom:1px solid;padding:9px 0;font:bold 25px var(--serif);letter-spacing:-.6px}.bar .tiny{color:var(--muted)}
+.rail .story{border-bottom:1px solid var(--line);padding:13px 0 17px 43px}.rail .story:last-child{border-bottom:0}.rail h2{font-size:clamp(22px,1.85vw,29px)}.rail .by{margin-top:8px}
+.num{position:absolute;top:15px;left:0;font:italic 26px var(--serif);color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);column-gap:42px}.grid .story{border-bottom:1px solid var(--line);padding-bottom:24px}
+.grid .story:not(:nth-child(3n+1)):before{content:'';position:absolute;top:20px;bottom:20px;left:-21px;width:1px;background:var(--line)}
+.read h2{color:var(--muted)}.tools{margin:20px 0;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+input,select{font-size:15px;border:1px solid var(--line);padding:10px;background:var(--bg)}input[type=search]{flex:1;min-width:150px;cursor:text}.tools label{white-space:nowrap}
+dialog{background:var(--bg);color:var(--ink);width:min(580px,94vw);border:1px solid;padding:28px}dialog::backdrop{background:#080d10aa}dialog h2{font-size:36px;margin:22px 0 14px}
+dialog p{font-size:20px}a{color:inherit;text-underline-offset:4px}dialog a{display:block;margin-top:20px}details{margin-top:25px;font:15px var(--sans)}summary{cursor:pointer}
+.more{display:block;margin:25px auto;border:1px solid;padding:12px 30px}footer{border-top:4px double;margin:35px 0;padding-top:13px}.empty{padding:50px 0;text-align:center}[hidden]{display:none!important}
+@media(max-width:1000px){nav{justify-content:flex-start}.front{grid-template-columns:1.7fr 1fr;gap:18px}.rail{padding-left:18px}.rail .story{padding-left:0}.num{display:none}.grid{grid-template-columns:1fr 1fr}.grid .story:before{display:none}}
+@media(max-width:720px){.front,.grid{display:block}.rail{border:0;padding:0;margin-top:23px}.top time,.orn,.meta span:nth-child(2){display:none}.top .row{gap:12px}.top{font-size:11px}.name button{font-size:12vw}.meta,.kicker,.tiny{font-size:10px}.lead p{font-size:18px}.front{margin-top:18px}.rail .story{padding-left:42px}.num{display:block}.tools{gap:10px}select{max-width:55%}.top button{gap:4px}.grid h2{font-size:25px}.name{padding:20px 0}dialog{padding:19px}}
+@media(min-width:721px){#date{font-size:0;letter-spacing:0}#date:after{content:attr(data-count);font-size:11px;letter-spacing:1.4px}}
+.brand{display:flex;align-items:center;gap:7px}#edit{border:1px solid var(--ink);padding:6px 10px;font-size:12px}
+#home{white-space:normal;overflow-wrap:anywhere}#custom{width:min(640px,95vw);max-height:92dvh;padding:22px}
+#custom form{font:14px var(--sans);display:grid;gap:15px}
+#custom label{display:grid;gap:6px;font-weight:600}
+#custom input:not([type=checkbox]),textarea{width:100%;cursor:text;font:16px var(--sans);background:var(--bg);color:inherit;border:1px solid var(--line);padding:9px}
+#custom fieldset{border:1px solid var(--line);display:flex;gap:13px;flex-wrap:wrap;padding:14px;margin:0;min-width:0}
+#custom legend{font-weight:bold}#custom .choice{display:flex;align-items:center;gap:5px}
+#custom .row{flex-wrap:wrap}#custom p{font:14px/1.4 var(--sans);margin:0}
+#custom details{margin:0}#custom summary{font-weight:700;margin-bottom:10px}
+#custom button{padding:8px;border:1px solid var(--line)}#custom .apply{background:var(--ink);color:var(--bg);padding:11px 17px}
+#mini{font:bold 34px var(--serif);overflow-wrap:anywhere;text-align:center;padding:14px 0;border-bottom:4px double var(--accent)}
+#custom .dot{border-radius:50%;height:17px;width:17px}
+#custom .dot[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:3px}
+.name,article,.open{overflow-wrap:anywhere}.open{min-width:0}
+nav{justify-content:safe center}
+@media(max-width:820px){.top time{display:none}.top,.top .row{gap:8px}.top{flex-wrap:wrap}.top button svg{display:none}.meta span:nth-child(2){display:none}}
+@media(max-width:410px){.top{font-size:11px}.top .row{gap:6px}#edit{font-size:11px;padding:5px}}
+</style></head><body>
+<header>
+<div class="top"><div class="row"><button id="search"></button><button id="sources"></button></div><time></time><div class="row"><button id="saved"></button><button id="theme"></button><button id="edit">Customize</button></div></div>
+<div class="name"><span class="orn">✦</span><button id="home"><i>The</i> Daily Relay</button><span class="orn">✦</span></div>
+<div class="meta"><span id="date"></span><span id="tagline">Technology &amp; Culture</span><b id="edition">Sample edition</b></div>
+<nav aria-label="Sections"></nav></header>
+<div class="tools" hidden><input type="search" placeholder="Search this edition" aria-label="Search this edition"><select aria-label="Filter by source"></select><label><input type="checkbox"> Unread only</label><button id="clear">Reset ×</button></div>
+<main></main><footer class="line"><span>The Daily Relay</span><button id="up">Back to top ↑</button></footer>
+<dialog><div class="line"><span class="kicker">The Daily Relay</span><button id="close">Close ×</button></div><section></section></dialog>
+<dialog id="custom"><form id="settings">
+<div class="row"><strong>Customize your newspaper</strong><button type="button" id="cancel">Cancel ×</button></div>
+<div id="mini"></div>
+<label>Newspaper name<input id="paperName" required maxlength="48"></label>
+<label>Tagline<input id="subtitle" maxlength="54"></label>
+<div class="row"><div class="row" id="colors">Accent</div><label>Typeface<select id="type"><option value="classic">Classic serif</option><option value="modern">Modern sans</option></select></label></div>
+<fieldset id="desks"><legend>Show sections</legend></fieldset>
+<details id="composer"><summary>Add your own story</summary>
+<label>Headline<input id="headline" maxlength="180"></label>
+<label>Article link<input id="address" type="url" placeholder="https://…" pattern="https?://.+" maxlength="2048"></label>
+<label>Section<select id="desk"></select></label>
+<label>Summary<textarea id="summary" rows="2" maxlength="500"></textarea></label>
+<button type="button" id="insert">Add to front page</button>
+</details>
+<div class="row"><button type="button" id="clearDemo">Remove sample stories</button><button type="button" id="defaults">Reset design</button></div>
+<div id="own"></div>
+<p>Apply saves in this browser. Download makes a standalone copy with your design and stories. Reading history and bookmarks stay here.</p>
+<div class="row"><button type="submit" id="export">Download HTML</button><button type="submit" class="apply">Apply changes</button></div>
+</form></dialog>
+<script type="application/json" id="issue">{"name": "The Daily Relay", "tagline": "Technology & Culture", "date": "2026-12-26", "color": "Rust", "font": "classic", "hidden": [], "stories": [{"sample": true, "source": "The Tide Desk", "section": "news", "title": "A ship sets out to map the ocean floor", "about": "The Meridian will spend a winter tracing the mountains beneath the waves. Each evening, the crew will send their latest soundings to an open atlas anyone can explore.", "url": "https://example.org/meridian"}, {"sample": true, "source": "Kernel Notes", "section": "linux", "title": "A second life for the laptops in the school attic", "about": "A student repair club is turning discarded machines into a Linux lending library.", "url": "https://example.org/lending"}, {"sample": true, "source": "The Workshop", "section": "hardware", "title": "A mechanical keyboard built for one hand", "about": "A small run of maple prototypes is headed to a group of volunteer testers.", "url": "https://example.org/keys"}, {"sample": true, "source": "Signal Weekly", "section": "ai", "title": "Teaching a machine to hear the dawn chorus", "about": "Birders and engineers compare field notes in a crowded city park.", "url": "https://example.org/dawn"}, {"sample": true, "source": "Patch Notes", "section": "tools", "title": "A pocket studio for field recordings", "about": "A new recorder pairs physical controls with a searchable sound journal.", "url": "https://example.org/pocket"}, {"sample": true, "source": "The Workshop", "section": "out", "title": "A tiny typesetter returns to the desktop", "about": "An update brings adjustable columns and custom type to the revived editor.", "url": "https://example.org/type"}, {"sample": true, "source": "The Tide Desk", "section": "music", "title": "The hidden rhythm of the harbor", "about": "A composer builds a score around the sound of the ferry terminal.", "url": "https://example.org/ferry"}, {"sample": true, "source": "Signal Weekly", "section": "fun", "title": "Inside the neighborhood arcade co-op", "about": "Cabinets, spare parts and a rotating cast of repair volunteers fill the old cinema.", "url": "https://example.org/arcade"}, {"sample": true, "source": "Kernel Notes", "section": "security", "title": "A library opens a digital safety clinic", "about": "Volunteers help readers set up backups and recovery plans.", "url": "https://example.org/library"}, {"sample": true, "source": "Patch Notes", "section": "coming", "title": "A quieter kind of notification", "about": "The next version of a calendar groups its reminders into one morning note.", "url": "https://example.org/reminders"}]}</script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const original='<!doctype html>'+document.documentElement.outerHTML
+const base=JSON.parse(document.getElementById('issue').textContent)
+const storageKey='daily-relay:v1:'+location.pathname+(location.search==='?test'?':test':'')
+let issue=base
+try{issue=JSON.parse(localStorage.getItem(storageKey+':edition'))||base}catch{}
+// Two-colour woodcut, drawn locally at print resolution.
+function engraving(canvas,marine){
+ const c=canvas.getContext('2d'),W=1200,H=490
+ canvas.width=W*1.5;canvas.height=H*1.5;c.scale(1.5,1.5)
+ let seed=121
+ function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
+ const ink='#182729',paper='#e6dfca',red='#b64229'
+ function rect(x,y,w,h,color=ink){c.fillStyle=color;c.fillRect(x,y,w,h)}
+ function line(points,width=1,color=ink){
+  c.strokeStyle=color;c.lineWidth=width;c.beginPath()
+  for(let j=0;j<points.length;j+=2)c.lineTo(points[j],points[j+1])
+  c.stroke()
+ }
+ function poly(p,color=ink){c.beginPath();for(let j=0;j<p.length;j+=2)c.lineTo(p[j],p[j+1]);c.closePath();c.fillStyle=color;c.fill()}
+ function circle(x,y,r,color){c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+ rect(0,0,W,H,paper)
+ for(let y=0;y<320;y+=4)line([0,y,W,y],1.35-y/320)
+ circle(862,186,146,red)
+ for(let i=0;i<58;i++){
+  let x=rnd()*1300-100,y=rnd()*212+35
+  for(let j=0;j<10;j++)rect(x+rnd()*90,y+j*2,rnd()*168,1.5,paper)
+ }
+ for(let i=0;i<13;i++){
+  let x=300+rnd()*320,y=40+rnd()*105,s=rnd()*12+4
+  line([x-s,y,x-s*.35,y+1,x,y+s*.32,x+s*.35,y-s*.12,x+s,y-s*.25],2.3)
+ }
+ for(let i=0;i<2;i++){
+  let p=[0,331]
+  for(let x=0;x<=W;x+=4)p.push(x,302-(i?0:29)-Math.pow(Math.abs(x-590)/600,3)*95+9*Math.sin(x/27+i)+5*Math.sin(x/11)+rnd()*6)
+  poly([...p,W,330],i?ink:'#737566')
+ }
+ if(marine){
+  // Survey vessel: trussed derrick, bridge, winches and rigging.
+  poly([212,277,343,285,377,309,960,309,946,348,917,365,312,365,267,341])
+  for(let x=280;x<945;x+=14)rect(x,320,7,4,paper)
+  line([232,292,340,302,368,318,956,318],3,paper)
+  for(let x=384;x<950;x+=12)rect(x,288,2,24)
+  line([383,289,950,289],2);line([383,297,950,297])
+  for(let j=0;j<5;j++){
+   let x=318-j*5,y=273-j*19
+   rect(x,y,154,22);rect(x+2,y+2,144,14,paper)
+   for(let u=x+9;u<x+144;u+=15)rect(u,y+4,10,7)
+  }
+  poly([282,179,463,179,450,201,296,201])
+  for(let x=292;x<452;x+=14)rect(x,182,10,9,paper)
+  for(let [x,h] of [[316,66],[364,98],[414,45],[257,50],[932,63]]){
+   let y=x<280||x>900?293:180
+   rect(x,y-h,4,h);rect(x-17,y-h+15,38,3);rect(x-9,y-h+5,20,3)
+   line([x-25,y,x,y-h+15,x+27,y],1.7)
+  }
+  rect(470,216,37,84);rect(467,212,42,11);rect(470,237,37,7,paper)
+  for(let x=525;x<890;x+=51){
+   rect(x,258+rnd()*18,45,40)
+   for(let k=4;k<44;k+=5)rect(x+k,278,1,13,paper)
+  }
+  function beam(x,y,X,Y,w){
+   c.save();c.translate(x,y);c.rotate(Math.atan2(Y-y,X-x));let len=Math.hypot(Y-y,X-x)
+   rect(0,-w/2,len,4);rect(0,w/2,len,4)
+   for(let j=0;j<len-w;j+=w)line([j,-w/2,j+w/2,w/2,j+w,-w/2],3)
+   c.restore()
+  }
+  beam(637,300,670,62,15);beam(718,300,689,62,15)
+  for(let j=0;j<9;j++)rect(666-j*3,67+j*25,30+j*6,4)
+  rect(658,53,45,12);rect(678,26,3,28)
+  line([486,280,671,55,848,293],2);line([415,160,678,54,941,288])
+  beam(770,275,977,132,13);beam(768,278,778,193,10)
+  line([766,272,778,188,975,127,975,247],2);rect(971,237,9,15)
+  beam(547,262,444,151,10);line([545,262,555,192,444,146],2)
+ }else{
+  for(let x=0;x<W;x+=36){let h=rnd()*100+18;rect(x,330-h,35,h);for(let y=340-h;y<330;y+=10)rect(x+5,y,20,2,paper)}
+ }
+ rect(0,marine?355:329,W,165)
+ for(let j=0;j<2500;j++){
+  let y=326+rnd()*165,x=rnd()*W
+  if(marine&&y<365&&x>260&&x<945)continue
+  let l=(rnd()*48+5)*(y-290)/137
+  line([x,y,x+l*.3,y-rnd()*3,x+l,y],rnd()*2+.6,Math.abs(x-860)<rnd()*155?red:paper)
+ }
+ for(let j=0;j<54000;j++)rect(rnd()*W,rnd()*H,rnd()*2,1,rnd()>.5?'#fff9dd4d':'#0c141434')
+}
+
+const $=s=>document.querySelector(s),el=(tag,cls='',text='')=>{let n=document.createElement(tag);n.className=cls;n.textContent=text;return n}
+const paths={save:'M6 3h12v18l-6-4-6 4z',search:'M17 17l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0',sources:'M4 5h16M4 12h16M4 19h16',moon:'M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z'}
+function icon(b,k,t){b.innerHTML=`<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[k]}"/></svg>`;b.append(t)}
+const names={front:'Front Page',news:'World',linux:'Linux',ai:'AI',hardware:'Hardware',out:'Releases',coming:'Coming Soon',tools:'Tools',security:'Security',music:'Music',fun:'Culture',dev:'Development',all:'All Stories',saved:'Saved'}
+let state={saved:{},read:{},dark:false}
+try{Object.assign(state,JSON.parse(localStorage.getItem(storageKey)||'{}'))}catch{}
+function persist(){try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{}}
+let section='front',limit=12
+const date=new Date(issue.date+'T12:00:00'),main=$('main'),modal=$('dialog'),query=$('[type=search]'),source=$('select'),unread=$('[type=checkbox]')
+$('time').textContent=date.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})
+$('#date').textContent=date.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
+icon($('#search'),'search','Search');icon($('#sources'),'sources','Sources')
+function theme(){document.documentElement.classList.toggle('dark',state.dark);icon($('#theme'),'moon',state.dark?'Day':'Night');document.documentElement.style.setProperty('--accent',colors[issue.color][+state.dark])}
+const defaults={name:'The Daily Relay',tagline:'Technology & Culture',color:'Rust',font:'classic',hidden:[]}
+const colors={Rust:['#a83420','#ff896c'],Ocean:['#195789','#85caff'],Forest:['#176449','#81d5ae'],Plum:['#834272','#f2a4db'],Ink:['#222724','#eee9dc']}
+const editor=$('#custom'),form=$('#settings'),headline=$('#headline'),address=$('#address')
+const complete=structuredClone(issue)
+const customFont=font=>font==='modern'?'Arial, sans-serif':"Georgia, FreeSerif, 'Times New Roman', serif"
+const deskKeys=Object.keys(names).filter(k=>!['all','front','saved'].includes(k))
+let draft
+document.documentElement.style.setProperty('--serif',customFont(issue.font))
+if(issue.name!==defaults.name)$('#home').textContent=issue.name
+$('#tagline').textContent=issue.tagline
+$('#edition').textContent=issue.stories.some(s=>s.sample)?'Sample edition':'Independent edition'
+document.title=issue.name
+$('footer span').textContent=$('dialog .kicker').textContent=issue.name
+for(const [name,pair] of Object.entries(colors)){
+ const b=el('button','dot')
+ b.type='button';b.title=name;b.setAttribute('aria-label',name)
+ b.style.background=pair[0];b.onclick=()=>{draft.color=name;preview()}
+ $('#colors').append(b)
+}
+for(const k of deskKeys){
+ const label=el('label','choice'),check=el('input')
+ check.type='checkbox';check.value=k
+ label.append(check,names[k]);$('#desks').append(label)
+ $('#desk').add(new Option(names[k],k))
+}
+function preview(){
+ $('#mini').textContent=$('#paperName').value
+ $('#mini').style.fontFamily=customFont($('#type').value)
+ $('#mini').style.borderColor=colors[draft.color][+state.dark]
+ for(const b of $('#colors').children)b.setAttribute('aria-pressed',b.title===draft.color)
+}
+function entries(){
+ $('#own').replaceChildren()
+ $('#clearDemo').hidden=!draft.stories.some(s=>s.sample)
+ for(const s of draft.stories.filter(s=>s.custom)){
+  const row=el('div','row'),remove=el('button','','Remove')
+  remove.type='button';remove.onclick=()=>{draft.stories=draft.stories.filter(i=>i!==s);entries()}
+  row.append(el('p','',s.title),remove);$('#own').append(row)
+ }
+}
+function fill(){
+ $('#paperName').value=draft.name;$('#subtitle').value=draft.tagline;$('#type').value=draft.font
+ for(const c of document.querySelectorAll('#desks input'))c.checked=!draft.hidden.includes(c.value)
+ preview();entries()
+}
+$('#edit').onclick=()=>{
+ draft=structuredClone(complete);form.reset();$('#composer').open=false
+ headline.setCustomValidity('');address.setCustomValidity('')
+ fill();editor.showModal()
+}
+$('#cancel').onclick=()=>editor.close()
+$('#defaults').onclick=()=>{Object.assign(draft,structuredClone(defaults));fill()}
+$('#clearDemo').onclick=()=>{draft.stories=draft.stories.filter(s=>!s.sample);entries()}
+form.oninput=()=>{headline.setCustomValidity('');address.setCustomValidity('');preview()}
+function add(){
+ let url
+ try{url=new URL(address.value)}catch{}
+ if(!headline.value.trim()||!url||!['http:','https:'].includes(url.protocol)||url.username||url.password){
+  $('#composer').open=true
+  const field=headline.value.trim()?address:headline
+  field.setCustomValidity(field===address?'Enter a public HTTP or HTTPS article link.':'Enter a headline.')
+  field.reportValidity();return false
+ }
+ const section=$('#desk').value
+ draft.stories=draft.stories.filter(s=>s.url!==url.href)
+ draft.stories.unshift({title:headline.value.trim(),about:$('#summary').value.trim(),url:url.href,section,source:url.hostname,custom:true})
+ draft.date=new Date().toLocaleDateString('sv-SE')
+ $(`#desks input[value="${section}"]`).checked=true
+ headline.value=address.value=$('#summary').value=''
+ entries();return true
+}
+$('#insert').onclick=add
+form.onsubmit=e=>{
+ e.preventDefault()
+ if((headline.value||address.value||$('#summary').value)&&!add())return
+ draft.name=$('#paperName').value.trim()||defaults.name
+ draft.tagline=$('#subtitle').value.trim()
+ draft.font=$('#type').value
+ draft.hidden=Array.from(document.querySelectorAll('#desks input:not(:checked)'),c=>c.value)
+ if(e.submitter===$('#export')){
+  const publish={...draft,stories:draft.stories.filter(s=>!draft.hidden.includes(s.section))}
+  const raw=JSON.stringify(publish).replaceAll('<','\\u003c')
+  const page=original.replace($('#issue').textContent,()=>raw)
+  const a=el('a');a.download='newspaper.html';a.href=URL.createObjectURL(new Blob([page],{type:'text/html'}))
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);return
+ }
+ try{localStorage.setItem(storageKey+':edition',JSON.stringify(draft));location.reload()}
+ catch{alert('Browser storage is unavailable. Download HTML to keep your edition.')}
+}
+
+theme();$('#theme').onclick=()=>{state.dark=!state.dark;theme();persist()}
+const groups=[]
+const used=new Set()
+function group(matches,title,about,chosen){
+ if(!matches.length)return
+ matches.forEach(s=>used.add(s))
+ const primary=matches.reduce((a,b)=>a.about.length>=b.about.length?a:b)
+ groups.push({...primary,links:matches,title:title||primary.title,about:about||primary.about,chosen})
+}
+issue.stories=issue.stories.filter(s=>!issue.hidden.includes(s.section))
+for(const s of issue.stories)if(!used.has(s))group(issue.stories.filter(i=>!used.has(i)&&(i.url===s.url||i.title.length>32&&i.title.toLowerCase()===s.title.toLowerCase())))
+const publishers=[...new Set(issue.stories.map(s=>s.source))].sort()
+$('#date').dataset.count=publishers.length+' sources'
+source.add(new Option('All sources',''));for(const name of publishers)source.add(new Option(name,name))
+for(const [k,v] of Object.entries(names))if(k!=='saved'&&(['front','all'].includes(k)||groups.some(s=>s.links.some(i=>i.section===k)))){
+ let b=el('button','',v);b.dataset.section=k;b.onclick=()=>go(k);$('nav').append(b)
+}
+function go(k){section=k;limit=12;query.value=source.value='';unread.checked=false;$('.tools').hidden=k==='front';render();scrollTo(0,0)}
+$('#home').onclick=$('#clear').onclick=()=>go('front')
+$('#saved').onclick=()=>go('saved')
+$('#search').onclick=()=>{go('all');query.focus()}
+$('#sources').onclick=()=>{go('all');source.focus();try{source.showPicker()}catch{}}
+$('#up').onclick=()=>scrollTo(0,0)
+for(const control of [query,source,unread])control.oninput=()=>{limit=12;render()}
+$('#close').onclick=()=>modal.close()
+modal.onclick=e=>{if(e.target===modal)modal.close()}
+function openStory(s){
+ state.read[s.url]=true;persist()
+ let body=$('dialog section')
+ body.replaceChildren(el('h2','',s.title),el('p','',excerpt(s.about)))
+ for(const i of s.links){
+  if(!/^https?:\/\//i.test(i.url))continue
+  if(i.sample){body.append(el('p','','Fictional sample · '+i.source));continue}
+  let a=el('a','',`Read at ${i.source} ↗`);a.href=i.url;a.target='_blank';a.rel='noopener noreferrer';body.append(a)
+ }
+ const detail=el('details');detail.append(el('summary','','Story details'))
+ for(const i of s.links)detail.append(el('p','',i.source+' · '+i.title))
+ let toggle=el('button','more','Mark unread');toggle.onclick=()=>{delete state.read[s.url];persist();modal.close()}
+ body.append(detail,toggle);modal.showModal()
+}
+modal.onclose=render
+function excerpt(t){return t.length>=215?t.replace(/\s+\S*$/,'')+'…':t}
+function story(s,n){
+ let article=el('article','story'+(state.read[s.url]?' read':'')),top=el('div','line')
+ let b=el('button','save'+(state.saved[s.url]?' on':''));icon(b,'save','');b.title=(state.saved[s.url]?'Unsave ':'Save ')+s.title;b.setAttribute('aria-label',b.title)
+ b.onclick=()=>{if(state.saved[s.url])delete state.saved[s.url];else state.saved[s.url]=s;persist();render()}
+ top.append(el('span','kicker',names[s.section]||s.section),b)
+ let open=el('button','open');open.append(el('h2','',s.title));open.onclick=()=>openStory(s)
+ if(n)article.append(el('span','num',String(n).padStart(2,'0')))
+ else if(s.about)open.append(el('p','',excerpt(s.about)))
+ open.append(el('span','by',[...new Set(s.links.map(i=>i.source))].join(' · ')+(state.read[s.url]?'  •  Read':'')))
+ article.append(top,open);return article
+}
+function bar(title,n){let d=el('div','line bar');d.append(el('h3','',title),el('span','tiny',n));return d}
+function render(){
+ main.replaceChildren();icon($('#saved'),'save','Saved '+Object.keys(state.saved).length)
+ for(const b of $('nav').children)b.classList.toggle('active',b.dataset.section===section)
+ let list=section==='saved'?Object.values(state.saved).reverse():groups
+ if(section==='front'&&list.length){
+  let front=el('div','front'),lead=el('div','lead'),art=el('canvas')
+  art.setAttribute('aria-hidden','true');art.onclick=()=>openStory(list[0])
+  engraving(art,/ocean|ship|sea\b|harbor/i.test(list[0].title))
+  lead.append(art,story(list[0]));front.append(lead)
+  let rail=el('aside','rail');rail.append(bar('The Brief','In focus'))
+  if(list.length===1){rail.hidden=true;front.style.display='block'}
+  list.slice(1,5).forEach((s,i)=>rail.append(story(s,i+1)));front.append(rail);main.append(front);list=list.slice(5)
+ }else{
+  let q=query.value.trim().toLowerCase()
+  list=list.filter(s=>(!unread.checked||!state.read[s.url])&&s.links.some(i=>(!source.value||source.value===i.source)&&(['all','saved'].includes(section)||section===i.section)&&[s.title,s.about,i.title,i.source].join(' ').toLowerCase().includes(q)))
+ }
+ if(section==='front'&&groups.length&&!list.length)return
+ main.append(bar(section==='front'?'Across the desks':names[section],list.length+' stories'))
+ let grid=el('div','grid');for(const s of list.slice(0,limit))grid.append(story(s));main.append(grid)
+ if(!list.length)main.append(el('p','empty',section==='front'?'Open Customize to add a story or show more sections.':section==='saved'&&!Object.keys(state.saved).length?'Bookmark any headline to save it here.':'No matching stories.'))
+ if(list.length>limit){let more=el('button','more','Show more stories ↓');more.onclick=()=>{limit+=12;render()};main.append(more)}
+}
+render()
+})
+</script></body></html>

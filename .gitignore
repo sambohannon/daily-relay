@@ -1,0 +1,11 @@
+*
+!.gitignore
+!README.md
+!index.html
+!paper.html
+!engraving.js
+!editor.js
+!press.py
+!sample.json
+!test.html
+!preview.png

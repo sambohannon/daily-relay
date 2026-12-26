@@ -1,0 +1,20 @@
+{
+  "name":"The Daily Relay",
+  "tagline":"Technology & Culture",
+  "date":"2026-12-26",
+  "color":"Rust",
+  "font":"classic",
+  "hidden":[],
+  "stories":[
+    {"sample":true,"source":"The Tide Desk","section":"news","title":"A ship sets out to map the ocean floor","about":"The Meridian will spend a winter tracing the mountains beneath the waves. Each evening, the crew will send their latest soundings to an open atlas anyone can explore.","url":"https://example.org/meridian"},
+    {"sample":true,"source":"Kernel Notes","section":"linux","title":"A second life for the laptops in the school attic","about":"A student repair club is turning discarded machines into a Linux lending library.","url":"https://example.org/lending"},
+    {"sample":true,"source":"The Workshop","section":"hardware","title":"A mechanical keyboard built for one hand","about":"A small run of maple prototypes is headed to a group of volunteer testers.","url":"https://example.org/keys"},
+    {"sample":true,"source":"Signal Weekly","section":"ai","title":"Teaching a machine to hear the dawn chorus","about":"Birders and engineers compare field notes in a crowded city park.","url":"https://example.org/dawn"},
+    {"sample":true,"source":"Patch Notes","section":"tools","title":"A pocket studio for field recordings","about":"A new recorder pairs physical controls with a searchable sound journal.","url":"https://example.org/pocket"},
+    {"sample":true,"source":"The Workshop","section":"out","title":"A tiny typesetter returns to the desktop","about":"An update brings adjustable columns and custom type to the revived editor.","url":"https://example.org/type"},
+    {"sample":true,"source":"The Tide Desk","section":"music","title":"The hidden rhythm of the harbor","about":"A composer builds a score around the sound of the ferry terminal.","url":"https://example.org/ferry"},
+    {"sample":true,"source":"Signal Weekly","section":"fun","title":"Inside the neighborhood arcade co-op","about":"Cabinets, spare parts and a rotating cast of repair volunteers fill the old cinema.","url":"https://example.org/arcade"},
+    {"sample":true,"source":"Kernel Notes","section":"security","title":"A library opens a digital safety clinic","about":"Volunteers help readers set up backups and recovery plans.","url":"https://example.org/library"},
+    {"sample":true,"source":"Patch Notes","section":"coming","title":"A quieter kind of notification","about":"The next version of a calendar groups its reminders into one morning note.","url":"https://example.org/reminders"}
+  ]
+}
