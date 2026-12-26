@@ -10,16 +10,22 @@ No account, installation, or API key required.
 
 ## Make it yours
 
-1. Click **Customize** in the top right. Change the name, tagline, typeface, and accent. Uncheck any sections you want to hide.
+1. Click **Customize** in the top right. Change the name, tagline, typeface, and accent. Under **Sections**, add your own, rename them inline, reorder with the arrows, or uncheck a section to hide it.
 2. Choose **Remove sample stories** to start with a blank paper. The original articles are fictional.
-3. Open **Add your own story**. Paste a public link, write a headline and summary, pick a section, then click **Add to front page**. The newest addition leads.
+3. Open **Sources** to add a public RSS or Atom feed, or **Add your own story** to write a headline and summary for a link.
 4. **Apply changes** saves this edition in your browser. **Download HTML** exports the current design and visible stories. You can download directly from the editor.
 
 Search, filter by publication, bookmark a piece, or switch to night mode. Click a headline to read its summary and follow the original link.
 
+### Sources
+
+Choose a starter feed or paste a public HTTPS feed URL. Pick a section, click **Add feed**, then **Apply changes**. The feed brings in its first 15 linked stories at most. Use a source's dropdown to move its stories to a different section. **Refresh** replaces that source's stories, keeping the previous selection on failure. **Remove** drops the source and its stories from the draft.
+
+Some publishers block cross-origin browser requests. Save their feed as XML and use **Import a feed file instead** for a one-time snapshot. The size limit is 4 MB. No proxy or background refresh is used.
+
 ### Privacy and sharing
 
-The editor runs locally. It does not fetch articles, upload changes, or sync between devices. Links open external sites when clicked. Anyone who receives an export can read its included links and text. Use public URLs and check your copy before sharing. Bookmarks and reading history stay in browser storage. Storage for files opened from disk varies by browser, so download a copy to keep your work.
+The editor contacts feed publishers when you add or refresh a URL. Use public feeds only. Subscription addresses stay in browser storage; exported editions contain visible story links and text, so review them before sharing. Bookmarks and reading history stay in browser storage. Storage for files opened from disk varies by browser, so download a copy to keep your work.
 
 ## Build from your own data (optional)
 
@@ -31,10 +37,9 @@ python3 press.py my-paper.json
 
 Open `newspaper.html`. The first entry is the lead. Available section IDs: `news`, `linux`, `ai`, `hardware`, `out`, `coming`, `tools`, `security`, `music`, `fun`, `dev`.
 
-To change the app itself, edit `paper.html`, `editor.js`, or `engraving.js` and run `python3 press.py` to regenerate the public `index.html`. Keep private content out of `sample.json` and `index.html` — both are tracked.
+To change the app itself, edit `paper.html`, `editor.js`, `sources.js`, or `engraving.js` and run `python3 press.py` to regenerate the public `index.html`. Keep private content out of `sample.json` and `index.html` — both are tracked.
 
 ## Roadmap
 
-- Import RSS and Atom feeds.
-- Reorder sections and pin a lead story.
+- Pin a lead story.
 - Add print layouts and a choice of front-page illustrations.

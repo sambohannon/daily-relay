@@ -1,9 +1,12 @@
 const defaults={name:'The Daily Relay',tagline:'Technology & Culture',color:'Rust',font:'classic',hidden:[]}
 const colors={Rust:['#a83420','#ff896c'],Ocean:['#195789','#85caff'],Forest:['#176449','#81d5ae'],Plum:['#834272','#f2a4db'],Ink:['#222724','#eee9dc']}
 const editor=$('#custom'),form=$('#settings'),headline=$('#headline'),address=$('#address')
-const complete=structuredClone(issue)
 const customFont=font=>font==='modern'?'Arial, sans-serif':"Georgia, FreeSerif, 'Times New Roman', serif"
 const deskKeys=Object.keys(names).filter(k=>!['all','front','saved'].includes(k))
+issue.sections??=deskKeys.map(id=>({id,name:names[id]}))
+issue.feeds??=[]
+for(const s of issue.sections)names[s.id]=s.name
+const complete=structuredClone(issue)
 let draft
 document.documentElement.style.setProperty('--serif',customFont(issue.font))
 if(issue.name!==defaults.name)$('#home').textContent=issue.name
@@ -17,12 +20,7 @@ for(const [name,pair] of Object.entries(colors)){
  b.style.background=pair[0];b.onclick=()=>{draft.color=name;preview()}
  $('#colors').append(b)
 }
-for(const k of deskKeys){
- const label=el('label','choice'),check=el('input')
- check.type='checkbox';check.value=k
- label.append(check,names[k]);$('#desks').append(label)
- $('#desk').add(new Option(names[k],k))
-}
+/*SOURCES*/
 function preview(){
  $('#mini').textContent=$('#paperName').value
  $('#mini').style.fontFamily=customFont($('#type').value)
@@ -35,18 +33,22 @@ function entries(){
  for(const s of draft.stories.filter(s=>s.custom)){
   const row=el('div','row'),remove=el('button','','Remove')
   remove.type='button';remove.onclick=()=>{draft.stories=draft.stories.filter(i=>i!==s);entries()}
-  row.append(el('p','',s.title),remove);$('#own').append(row)
+  const pick=el('select')
+  options(pick,s.section);pick.setAttribute('aria-label','Section for '+s.title)
+  pick.onchange=()=>{s.section=pick.value;showDesk(s.section)}
+  row.append(el('p','',s.title),pick,remove);$('#own').append(row)
  }
 }
 function fill(){
  $('#paperName').value=draft.name;$('#subtitle').value=draft.tagline;$('#type').value=draft.font
- for(const c of document.querySelectorAll('#desks input'))c.checked=!draft.hidden.includes(c.value)
- preview();entries()
+ preview();drawSections()
 }
 $('#edit').onclick=()=>{
  draft=structuredClone(complete);form.reset();$('#composer').open=false
+ $('#subscriptions').open=$('#buckets').open=false
+ $('#notice').textContent=$('#bucketNotice').textContent=''
  headline.setCustomValidity('');address.setCustomValidity('')
- fill();editor.showModal()
+ fill();editor.showModal();editor.scrollTop=0
 }
 $('#cancel').onclick=()=>editor.close()
 $('#defaults').onclick=()=>{Object.assign(draft,structuredClone(defaults));fill()}
@@ -65,20 +67,20 @@ function add(){
  draft.stories=draft.stories.filter(s=>s.url!==url.href)
  draft.stories.unshift({title:headline.value.trim(),about:$('#summary').value.trim(),url:url.href,section,source:url.hostname,custom:true})
  draft.date=new Date().toLocaleDateString('sv-SE')
- $(`#desks input[value="${section}"]`).checked=true
+ showDesk(section)
  headline.value=address.value=$('#summary').value=''
  entries();return true
 }
 $('#insert').onclick=add
 form.onsubmit=e=>{
  e.preventDefault()
+ if(busy)return
  if((headline.value||address.value||$('#summary').value)&&!add())return
  draft.name=$('#paperName').value.trim()||defaults.name
  draft.tagline=$('#subtitle').value.trim()
  draft.font=$('#type').value
- draft.hidden=Array.from(document.querySelectorAll('#desks input:not(:checked)'),c=>c.value)
  if(e.submitter===$('#export')){
-  const publish={...draft,stories:draft.stories.filter(s=>!draft.hidden.includes(s.section))}
+  const publish={...draft,feeds:[],stories:draft.stories.filter(s=>!draft.hidden.includes(s.section)).map(({feed,...story})=>story)}
   const raw=JSON.stringify(publish).replaceAll('<','\\u003c')
   const page=original.replace($('#issue').textContent,()=>raw)
   const a=el('a');a.download='newspaper.html';a.href=URL.createObjectURL(new Blob([page],{type:'text/html'}))

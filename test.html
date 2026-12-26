@@ -11,7 +11,7 @@ window.onload=async()=>{
   click('.lead .save');click('#theme');click('#edit')
   $('#paperName').value='Local Gazette'
   $('#type').value='modern'
-  click('[title=Ocean]');click('#desks [value=linux]')
+  click('[title=Ocean]');click('#bucketList [value=linux]')
   $('#headline').value='A local story <b> & $&'
   $('#address').value='https://example.com/local'
   click('#insert')
@@ -29,6 +29,56 @@ window.onload=async()=>{
   const text=await blob.text()
   const published=JSON.parse(new DOMParser().parseFromString(text,'text/html').querySelector('#issue').textContent)
   check(published.stories.length===1&&published.stories[0].title.endsWith('$&')&&!text.includes('Meridian will spend'),'clean export')
+  click('#cancel')
+  click('#sources')
+  const win=frame.contentWindow
+  const loaded=()=>new Promise(resolve=>{
+   const watcher=new MutationObserver(()=>{
+    if(!$('#subscribe').disabled){watcher.disconnect();resolve()}
+   })
+   watcher.observe($('#notice'),{childList:true})
+  })
+  if(location.search==='?live'){
+   const failures=[]
+   for(let i=1;i<$('#starter').options.length;i++){
+    $('#starter').selectedIndex=i;$('#starter').dispatchEvent(new Event('change'))
+    const done=loaded();click('#subscribe');await done
+    if($('#starter').selectedIndex!==0)failures.push($('#notice').textContent)
+   }
+   check(!failures.length,failures.join('; '))
+   await report('pass','');return await report('done','')
+  }
+  $('#bucketName').value='Science';click('#newBucket')
+  const id=$('#target').value
+  click('[aria-label="Move Science up"]')
+  const rename=$('[aria-label="Rename Science"]')
+  rename.value='Space';rename.dispatchEvent(new Event('change'))
+  check($('#target').selectedOptions[0].textContent==='Space','section rename')
+  $('#feedURL').value='https://example.org/rss?private=omitted'
+  const xml='<rss><channel><title>Test news</title><item><title>Launch</title><link>https://example.org/launch</link></item><item><title>Bad</title><link>javascript:void(0)</link></item></channel></rss>'
+  win.fetch=async()=>new win.Response(xml)
+  let done=loaded();click('#subscribe');await done
+  check($('#feeds select')?.value===id&&$('#notice').textContent.includes('1 story'),'RSS '+$('#notice').textContent)
+  const pick=$('#feeds select')
+  pick.value='hardware';pick.dispatchEvent(new Event('change'))
+  win.fetch=async()=>new win.Response('<feed xmlns="http://www.w3.org/2005/Atom"><title>Test news</title><entry><title>Orbit</title><link href="https://example.org/orbit"/></entry></feed>')
+  done=loaded();click('#refreshAll');await done
+  click('#export')
+  check(!(await blob.text()).includes('private=omitted'),'feed address in export')
+  const reload=new Promise(resolve=>frame.addEventListener('load',resolve,{once:true}))
+  click('.apply');await reload
+  check($('.lead h2').textContent==='Orbit'&&$('.lead .kicker').textContent==='Hardware','Atom refresh and move')
+  check($(`nav [data-section="${id}"]`).textContent==='Space','persistent section')
+  click('#sources');click('[aria-label="Remove Test news"]')
+  check(!$('#feeds select'),'remove subscription')
+  const transfer=new win.DataTransfer()
+  transfer.items.add(new win.File([xml],'demo.xml',{type:'application/xml'}))
+  $('#xml').files=transfer.files
+  done=loaded();$('#xml').dispatchEvent(new Event('change'));await done
+  check($('#feeds small')?.textContent.includes('File import'),'local XML import')
+  click('[aria-label="Remove Test news"]')
+  click('[aria-label="Remove Space"]')
+  check(!$(`#target [value="${id}"]`),'remove section')
   click('#cancel')
   for(const w of [1200,390]){frame.width=w;check(frame.contentDocument.documentElement.scrollWidth<=w,'overflow '+w)}
   await report('pass','')

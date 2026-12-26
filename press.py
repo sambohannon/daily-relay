@@ -22,7 +22,7 @@ for story in data['stories']:
 if data['color'] not in ('Rust','Forest','Ocean','Plum','Ink'):
     parser.error('Unknown accent color.')
 page = (here/'paper.html').read_text(encoding='utf8')
-for key, file in [('ART','engraving.js'), ('EDITOR','editor.js')]:
+for key, file in [('ART','engraving.js'), ('EDITOR','editor.js'), ('SOURCES','sources.js')]:
     page = page.replace('/*'+key+'*/', (here/file).read_text(encoding='utf8'))
 page = page.replace('/*ISSUE*/', json.dumps(data).replace('<', r'\u003c'))
 args.out.write_text(page, encoding='utf8')
