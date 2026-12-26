@@ -6,6 +6,42 @@ const starters=[
  ['Simon Willison','https://simonwillison.net/atom/everything/','ai']
 ]
 const target=$('#target'),starter=$('#starter'),feedURL=$('#feedURL'),notice=$('#notice')
+// Keep publisher text out of shared HTML and the smaller localStorage quota.
+const incoming=new Map()
+function articleStore(key,stories){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open(storageKey+':reader',1)
+  request.onupgradeneeded=()=>request.result.createObjectStore('articles')
+  request.onerror=()=>reject(request.error)
+  request.onsuccess=()=>{
+   const db=request.result,tx=db.transaction('articles',stories?'readwrite':'readonly')
+   const store=tx.objectStore('articles')
+   tx.onabort=()=>reject(tx.error)
+   if(stories){
+    const keep=new Set([...stories,...Object.values(state.saved)].map(s=>s.textKey).filter(Boolean))
+    const keys=store.getAllKeys()
+    keys.onsuccess=()=>{for(const k of keys.result)if(!keep.has(k))store.delete(k)}
+    for(const [id,text] of incoming)if(keep.has(id))store.put(text,id)
+    tx.oncomplete=()=>resolve()
+   }else{
+    const read=store.get(key)
+    tx.oncomplete=()=>resolve(read.result)
+   }
+   db.close()
+  }
+ })
+}
+function feedText(node){
+ if(!node)return ''
+ // Read inert markup as text only. Never attach a publisher's HTML to the page.
+ const markup=node.children.length?new XMLSerializer().serializeToString(node):node.textContent
+ if(!/<[a-z!/]|&(?:#\d+|\w+);/i.test(markup))return markup.trim()
+ const box=document.createElement('template')
+ box.innerHTML=markup
+ for(const n of box.content.querySelectorAll('script,style,noscript,iframe,svg,form,object'))n.remove()
+ for(const n of box.content.querySelectorAll('p,br,h1,h2,h3,h4,h5,h6,li,div,pre,blockquote,tr,section'))n.after('\n\n')
+ return box.content.textContent.replace(/[ \t]+/g,' ').replace(/\s*\n\s*\n\s*/g,'\n\n').trim()
+}
 let busy=false
 function action(text,handler,label=text){
  const b=el('button','',text);b.type='button';b.onclick=handler;b.title=label;b.setAttribute('aria-label',label);return b
@@ -137,8 +173,13 @@ function parseFeed(text,f){
   try{url=new URL(raw,f.url||undefined)}catch{continue}
   if(!['https:','http:'].includes(url.protocol)||url.username||url.password||seen.has(url.href))continue
   seen.add(url.href)
-  const about=plain(child(entry,'description')||child(entry,'summary')||child(entry,'content')).slice(0,500)
-  stories.push({title,url:url.href,about,section:f.section,source:name,feed:f.id})
+  const summary=feedText(child(entry,'description')||child(entry,'summary'))
+  const content=feedText(child(entry,'encoded')||Array.from(entry.children).find(n=>n.localName==='content'&&n.namespaceURI===entry.namespaceURI))
+  const article=content||summary
+  const about=(summary||article).replace(/\s+/g,' ').slice(0,500)
+  const textKey=article?crypto.randomUUID():null
+  if(textKey)incoming.set(textKey,article)
+  stories.push({title,url:url.href,about,section:f.section,source:name,feed:f.id,textKey})
   if(stories.length===15)break
  }
  if(!stories.length)throw Error('No linked stories in this RSS or Atom feed')
@@ -190,3 +231,14 @@ $('#xml').onchange=e=>{
  e.target.value=''
 }
 $('#refreshAll').onclick=()=>loadFeeds(draft.feeds.filter(f=>f.url))
+$('#realNews').onclick=async()=>{
+ const session=draft
+ const feeds=starters.filter(([,url])=>!draft.feeds.some(f=>f.url===url)).map(([name,url,id])=>({
+  name,url,id:crypto.randomUUID(),section:draft.sections.some(s=>s.id===id)?id:draft.sections[0].id
+ }))
+ await loadFeeds(feeds)
+ if(session===draft&&editor.open&&draft.feeds.length){
+  $('#clearDemo').click()
+  notice.textContent+=' Select Apply changes to read your edition.'
+ }
+}

@@ -68,18 +68,28 @@ nav{justify-content:safe center}
 #custom #bucketList .row{flex-wrap:nowrap;gap:5px}
 #custom #bucketList input[type=text]{min-width:0}
 #custom .manager button{font-size:13px}
+#live{text-align:center;padding:10px;font:14px var(--sans);color:var(--accent);border-bottom:1px solid var(--line);width:100%}
+#custom #realNews{color:var(--bg);background:var(--ink);padding:11px;margin:6px 0}
+#reader{width:min(760px,96vw);padding:0 5%;padding-inline:min(5vw,48px);max-height:92dvh;overflow-wrap:anywhere}
+#reader>.line{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:16px 0}
+#reader h2{font-size:clamp(32px,4vw,46px)}
+#reader .copy{white-space:pre-wrap;line-height:1.62;color:var(--ink);margin:22px 0}
+#reader .origin{display:inline-block;margin:5px 16px 12px 0;color:var(--accent);font:bold 15px var(--sans)}
+#reader .note{font:14px/1.45 var(--sans)}
 </style></head><body>
 <header>
 <div class="top"><div class="row"><button id="search"></button><button id="sources"></button></div><time></time><div class="row"><button id="saved"></button><button id="theme"></button><button id="edit">Customize</button></div></div>
 <div class="name"><span class="orn">✦</span><button id="home"><i>The</i> Daily Relay</button><span class="orn">✦</span></div>
 <div class="meta"><span id="date"></span><span id="tagline">Technology &amp; Culture</span><b id="edition">Sample edition</b></div>
 <nav aria-label="Sections"></nav></header>
+<button id="live" hidden>These stories are fictional. Switch to real news →</button>
 <div class="tools" hidden><input type="search" placeholder="Search this edition" aria-label="Search this edition"><select aria-label="Filter by source"></select><label><input type="checkbox"> Unread only</label><button id="clear">Reset ×</button></div>
 <main></main><footer class="line"><span>The Daily Relay</span><button id="up">Back to top ↑</button></footer>
-<dialog><div class="line"><span class="kicker">The Daily Relay</span><button id="close">Close ×</button></div><section></section></dialog>
+<dialog id="reader"><div class="line"><span class="kicker">The Daily Relay</span><button id="close">Close ×</button></div><section></section></dialog>
 <dialog id="custom"><form id="settings">
 <div class="row"><strong>Customize your newspaper</strong><button type="button" id="cancel">Cancel ×</button></div>
 <details class="manager" id="subscriptions"><summary>Sources</summary>
+<button type="button" id="realNews">Replace samples with news from all five starter feeds</button>
 <p>Pick a starter feed or paste a public HTTPS feed. Only Add and Refresh contact the publisher. Apply changes to keep your edits.</p>
 <div class="row"><select id="starter" aria-label="Starter feed"><option value="">Custom RSS or Atom feed</option></select><select id="target" aria-label="Destination section"></select></div>
 <div class="row"><input id="feedURL" type="text" inputmode="url" placeholder="https://example.org/feed.xml" aria-label="Feed URL"><button type="button" id="subscribe">Add feed</button></div>
@@ -225,7 +235,10 @@ let draft
 document.documentElement.style.setProperty('--serif',customFont(issue.font))
 if(issue.name!==defaults.name)$('#home').textContent=issue.name
 $('#tagline').textContent=issue.tagline
-$('#edition').textContent=issue.stories.some(s=>s.sample)?'Sample edition':'Independent edition'
+const hasSamples=issue.stories.some(s=>s.sample)
+$('#edition').textContent=hasSamples?'Sample edition':'Independent edition'
+$('#live').hidden=!hasSamples
+$('#live').onclick=()=>$('#sources').click()
 document.title=issue.name
 $('footer span').textContent=$('dialog .kicker').textContent=issue.name
 for(const [name,pair] of Object.entries(colors)){
@@ -242,6 +255,42 @@ const starters=[
  ['Simon Willison','https://simonwillison.net/atom/everything/','ai']
 ]
 const target=$('#target'),starter=$('#starter'),feedURL=$('#feedURL'),notice=$('#notice')
+// Keep publisher text out of shared HTML and the smaller localStorage quota.
+const incoming=new Map()
+function articleStore(key,stories){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open(storageKey+':reader',1)
+  request.onupgradeneeded=()=>request.result.createObjectStore('articles')
+  request.onerror=()=>reject(request.error)
+  request.onsuccess=()=>{
+   const db=request.result,tx=db.transaction('articles',stories?'readwrite':'readonly')
+   const store=tx.objectStore('articles')
+   tx.onabort=()=>reject(tx.error)
+   if(stories){
+    const keep=new Set([...stories,...Object.values(state.saved)].map(s=>s.textKey).filter(Boolean))
+    const keys=store.getAllKeys()
+    keys.onsuccess=()=>{for(const k of keys.result)if(!keep.has(k))store.delete(k)}
+    for(const [id,text] of incoming)if(keep.has(id))store.put(text,id)
+    tx.oncomplete=()=>resolve()
+   }else{
+    const read=store.get(key)
+    tx.oncomplete=()=>resolve(read.result)
+   }
+   db.close()
+  }
+ })
+}
+function feedText(node){
+ if(!node)return ''
+ // Read inert markup as text only. Never attach a publisher's HTML to the page.
+ const markup=node.children.length?new XMLSerializer().serializeToString(node):node.textContent
+ if(!/<[a-z!/]|&(?:#\d+|\w+);/i.test(markup))return markup.trim()
+ const box=document.createElement('template')
+ box.innerHTML=markup
+ for(const n of box.content.querySelectorAll('script,style,noscript,iframe,svg,form,object'))n.remove()
+ for(const n of box.content.querySelectorAll('p,br,h1,h2,h3,h4,h5,h6,li,div,pre,blockquote,tr,section'))n.after('\n\n')
+ return box.content.textContent.replace(/[ \t]+/g,' ').replace(/\s*\n\s*\n\s*/g,'\n\n').trim()
+}
 let busy=false
 function action(text,handler,label=text){
  const b=el('button','',text);b.type='button';b.onclick=handler;b.title=label;b.setAttribute('aria-label',label);return b
@@ -373,8 +422,13 @@ function parseFeed(text,f){
   try{url=new URL(raw,f.url||undefined)}catch{continue}
   if(!['https:','http:'].includes(url.protocol)||url.username||url.password||seen.has(url.href))continue
   seen.add(url.href)
-  const about=plain(child(entry,'description')||child(entry,'summary')||child(entry,'content')).slice(0,500)
-  stories.push({title,url:url.href,about,section:f.section,source:name,feed:f.id})
+  const summary=feedText(child(entry,'description')||child(entry,'summary'))
+  const content=feedText(child(entry,'encoded')||Array.from(entry.children).find(n=>n.localName==='content'&&n.namespaceURI===entry.namespaceURI))
+  const article=content||summary
+  const about=(summary||article).replace(/\s+/g,' ').slice(0,500)
+  const textKey=article?crypto.randomUUID():null
+  if(textKey)incoming.set(textKey,article)
+  stories.push({title,url:url.href,about,section:f.section,source:name,feed:f.id,textKey})
   if(stories.length===15)break
  }
  if(!stories.length)throw Error('No linked stories in this RSS or Atom feed')
@@ -426,6 +480,17 @@ $('#xml').onchange=e=>{
  e.target.value=''
 }
 $('#refreshAll').onclick=()=>loadFeeds(draft.feeds.filter(f=>f.url))
+$('#realNews').onclick=async()=>{
+ const session=draft
+ const feeds=starters.filter(([,url])=>!draft.feeds.some(f=>f.url===url)).map(([name,url,id])=>({
+  name,url,id:crypto.randomUUID(),section:draft.sections.some(s=>s.id===id)?id:draft.sections[0].id
+ }))
+ await loadFeeds(feeds)
+ if(session===draft&&editor.open&&draft.feeds.length){
+  $('#clearDemo').click()
+  notice.textContent+=' Select Apply changes to read your edition.'
+ }
+}
 
 function preview(){
  $('#mini').textContent=$('#paperName').value
@@ -436,6 +501,7 @@ function preview(){
 function entries(){
  $('#own').replaceChildren()
  $('#clearDemo').hidden=!draft.stories.some(s=>s.sample)
+ $('#realNews').hidden=$('#clearDemo').hidden
  for(const s of draft.stories.filter(s=>s.custom)){
   const row=el('div','row'),remove=el('button','','Remove')
   remove.type='button';remove.onclick=()=>{draft.stories=draft.stories.filter(i=>i!==s);entries()}
@@ -450,6 +516,7 @@ function fill(){
  preview();drawSections()
 }
 $('#edit').onclick=()=>{
+ incoming.clear()
  draft=structuredClone(complete);form.reset();$('#composer').open=false
  $('#subscriptions').open=$('#buckets').open=false
  $('#notice').textContent=$('#bucketNotice').textContent=''
@@ -458,7 +525,7 @@ $('#edit').onclick=()=>{
 }
 $('#cancel').onclick=()=>editor.close()
 $('#defaults').onclick=()=>{Object.assign(draft,structuredClone(defaults));fill()}
-$('#clearDemo').onclick=()=>{draft.stories=draft.stories.filter(s=>!s.sample);entries()}
+$('#clearDemo').onclick=()=>{draft.stories=draft.stories.filter(s=>!s.sample);$('#realNews').hidden=true;entries()}
 form.oninput=()=>{headline.setCustomValidity('');address.setCustomValidity('');preview()}
 function add(){
  let url
@@ -478,7 +545,7 @@ function add(){
  entries();return true
 }
 $('#insert').onclick=add
-form.onsubmit=e=>{
+form.onsubmit=async e=>{
  e.preventDefault()
  if(busy)return
  if((headline.value||address.value||$('#summary').value)&&!add())return
@@ -486,12 +553,14 @@ form.onsubmit=e=>{
  draft.tagline=$('#subtitle').value.trim()
  draft.font=$('#type').value
  if(e.submitter===$('#export')){
-  const publish={...draft,feeds:[],stories:draft.stories.filter(s=>!draft.hidden.includes(s.section)).map(({feed,...story})=>story)}
+  const publish={...draft,feeds:[],stories:draft.stories.filter(s=>!draft.hidden.includes(s.section)).map(({feed,textKey,...story})=>story)}
   const raw=JSON.stringify(publish).replaceAll('<','\\u003c')
   const page=original.replace($('#issue').textContent,()=>raw)
   const a=el('a');a.download='newspaper.html';a.href=URL.createObjectURL(new Blob([page],{type:'text/html'}))
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);return
  }
+ try{await articleStore(null,draft.stories)}
+ catch{if(incoming.size&&!confirm('Article storage is unavailable. Save summaries and original links only?'))return}
  try{localStorage.setItem(storageKey+':edition',JSON.stringify(draft));location.reload()}
  catch{alert('Browser storage is unavailable. Download HTML to keep your edition.')}
 }
@@ -502,7 +571,7 @@ const used=new Set()
 function group(matches,title,about,chosen){
  if(!matches.length)return
  matches.forEach(s=>used.add(s))
- const primary=matches.reduce((a,b)=>a.about.length>=b.about.length?a:b)
+ const primary=matches.reduce((a,b)=>!!a.textKey!==!!b.textKey?(a.textKey?a:b):(a.about.length>=b.about.length?a:b))
  groups.push({...primary,links:matches,title:title||primary.title,about:about||primary.about,chosen})
 }
 issue.stories=issue.stories.filter(s=>!issue.hidden.includes(s.section))
@@ -526,16 +595,29 @@ modal.onclick=e=>{if(e.target===modal)modal.close()}
 function openStory(s){
  state.read[s.url]=true;persist()
  let body=$('dialog section')
- body.replaceChildren(el('h2','',s.title),el('p','',excerpt(s.about)))
+ body.replaceChildren(el('h2','',s.title))
+ const copy=el('p','copy',s.about),note=el('p','note')
+ if(s.sample){
+  note.textContent='Fictional sample. There is no original article.'
+  body.append(action('Choose real news sources →',()=>{modal.close();$('#sources').click()}))
+ }else if(s.feed&&!s.textKey)note.textContent='Refresh this source for the latest feed text, or read the original above.'
+ else if(s.textKey){
+  note.textContent='Loading article…'
+  articleStore(s.textKey).catch(()=>null).then(text=>{
+   if(text)copy.textContent=text
+   note.textContent=text?'Text supplied by '+s.source+'. Some feeds only include an excerpt.':'Showing the preview. Read the original above or refresh the feed.'
+  })
+ }
  for(const i of s.links){
   if(!/^https?:\/\//i.test(i.url))continue
-  if(i.sample){body.append(el('p','','Fictional sample · '+i.source));continue}
-  let a=el('a','',`Read at ${i.source} ↗`);a.href=i.url;a.target='_blank';a.rel='noopener noreferrer';body.append(a)
+  if(i.sample)continue
+  let a=el('a','origin',`Read original at ${i.source} ↗`);a.href=i.url;a.target='_blank';a.rel='noopener noreferrer';body.append(a)
  }
+ body.append(note,copy)
  const detail=el('details');detail.append(el('summary','','Story details'))
  for(const i of s.links)detail.append(el('p','',i.source+' · '+i.title))
  let toggle=el('button','more','Mark unread');toggle.onclick=()=>{delete state.read[s.url];persist();modal.close()}
- body.append(detail,toggle);modal.showModal()
+ body.append(detail,toggle);modal.showModal();modal.scrollTop=0
 }
 modal.onclose=render
 function excerpt(t){return t.length>=215?t.replace(/\s+\S*$/,'')+'…':t}

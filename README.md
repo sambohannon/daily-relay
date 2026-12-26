@@ -15,7 +15,9 @@ No account, installation, or API key required.
 3. Open **Sources** to add a public RSS or Atom feed, or **Add your own story** to write a headline and summary for a link.
 4. **Apply changes** saves this edition in your browser. **Download HTML** exports the current design and visible stories. You can download directly from the editor.
 
-Search, filter by publication, bookmark a piece, or switch to night mode. Click a headline to read its summary and follow the original link.
+Click **Switch to real news** and choose **Replace samples with news from all five starter feeds**, then **Apply changes**. Click a headline to read the text supplied by the publisher. Some feeds only supply excerpts. **Read original** opens the publisher’s site, including any sign-in or subscription requirements.
+
+For an edition saved before the article reader was added, choose **Sources → Refresh all feeds → Apply changes**. For a file import, reimport the file. Article text is cached locally in IndexedDB. Shared HTML copies include previews and original links only.
 
 ### Sources
 

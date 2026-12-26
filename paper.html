@@ -68,18 +68,28 @@ nav{justify-content:safe center}
 #custom #bucketList .row{flex-wrap:nowrap;gap:5px}
 #custom #bucketList input[type=text]{min-width:0}
 #custom .manager button{font-size:13px}
+#live{text-align:center;padding:10px;font:14px var(--sans);color:var(--accent);border-bottom:1px solid var(--line);width:100%}
+#custom #realNews{color:var(--bg);background:var(--ink);padding:11px;margin:6px 0}
+#reader{width:min(760px,96vw);padding:0 5%;padding-inline:min(5vw,48px);max-height:92dvh;overflow-wrap:anywhere}
+#reader>.line{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:16px 0}
+#reader h2{font-size:clamp(32px,4vw,46px)}
+#reader .copy{white-space:pre-wrap;line-height:1.62;color:var(--ink);margin:22px 0}
+#reader .origin{display:inline-block;margin:5px 16px 12px 0;color:var(--accent);font:bold 15px var(--sans)}
+#reader .note{font:14px/1.45 var(--sans)}
 </style></head><body>
 <header>
 <div class="top"><div class="row"><button id="search"></button><button id="sources"></button></div><time></time><div class="row"><button id="saved"></button><button id="theme"></button><button id="edit">Customize</button></div></div>
 <div class="name"><span class="orn">✦</span><button id="home"><i>The</i> Daily Relay</button><span class="orn">✦</span></div>
 <div class="meta"><span id="date"></span><span id="tagline">Technology &amp; Culture</span><b id="edition">Sample edition</b></div>
 <nav aria-label="Sections"></nav></header>
+<button id="live" hidden>These stories are fictional. Switch to real news →</button>
 <div class="tools" hidden><input type="search" placeholder="Search this edition" aria-label="Search this edition"><select aria-label="Filter by source"></select><label><input type="checkbox"> Unread only</label><button id="clear">Reset ×</button></div>
 <main></main><footer class="line"><span>The Daily Relay</span><button id="up">Back to top ↑</button></footer>
-<dialog><div class="line"><span class="kicker">The Daily Relay</span><button id="close">Close ×</button></div><section></section></dialog>
+<dialog id="reader"><div class="line"><span class="kicker">The Daily Relay</span><button id="close">Close ×</button></div><section></section></dialog>
 <dialog id="custom"><form id="settings">
 <div class="row"><strong>Customize your newspaper</strong><button type="button" id="cancel">Cancel ×</button></div>
 <details class="manager" id="subscriptions"><summary>Sources</summary>
+<button type="button" id="realNews">Replace samples with news from all five starter feeds</button>
 <p>Pick a starter feed or paste a public HTTPS feed. Only Add and Refresh contact the publisher. Apply changes to keep your edits.</p>
 <div class="row"><select id="starter" aria-label="Starter feed"><option value="">Custom RSS or Atom feed</option></select><select id="target" aria-label="Destination section"></select></div>
 <div class="row"><input id="feedURL" type="text" inputmode="url" placeholder="https://example.org/feed.xml" aria-label="Feed URL"><button type="button" id="subscribe">Add feed</button></div>
@@ -139,7 +149,7 @@ const used=new Set()
 function group(matches,title,about,chosen){
  if(!matches.length)return
  matches.forEach(s=>used.add(s))
- const primary=matches.reduce((a,b)=>a.about.length>=b.about.length?a:b)
+ const primary=matches.reduce((a,b)=>!!a.textKey!==!!b.textKey?(a.textKey?a:b):(a.about.length>=b.about.length?a:b))
  groups.push({...primary,links:matches,title:title||primary.title,about:about||primary.about,chosen})
 }
 issue.stories=issue.stories.filter(s=>!issue.hidden.includes(s.section))
@@ -163,16 +173,29 @@ modal.onclick=e=>{if(e.target===modal)modal.close()}
 function openStory(s){
  state.read[s.url]=true;persist()
  let body=$('dialog section')
- body.replaceChildren(el('h2','',s.title),el('p','',excerpt(s.about)))
+ body.replaceChildren(el('h2','',s.title))
+ const copy=el('p','copy',s.about),note=el('p','note')
+ if(s.sample){
+  note.textContent='Fictional sample. There is no original article.'
+  body.append(action('Choose real news sources →',()=>{modal.close();$('#sources').click()}))
+ }else if(s.feed&&!s.textKey)note.textContent='Refresh this source for the latest feed text, or read the original above.'
+ else if(s.textKey){
+  note.textContent='Loading article…'
+  articleStore(s.textKey).catch(()=>null).then(text=>{
+   if(text)copy.textContent=text
+   note.textContent=text?'Text supplied by '+s.source+'. Some feeds only include an excerpt.':'Showing the preview. Read the original above or refresh the feed.'
+  })
+ }
  for(const i of s.links){
   if(!/^https?:\/\//i.test(i.url))continue
-  if(i.sample){body.append(el('p','','Fictional sample · '+i.source));continue}
-  let a=el('a','',`Read at ${i.source} ↗`);a.href=i.url;a.target='_blank';a.rel='noopener noreferrer';body.append(a)
+  if(i.sample)continue
+  let a=el('a','origin',`Read original at ${i.source} ↗`);a.href=i.url;a.target='_blank';a.rel='noopener noreferrer';body.append(a)
  }
+ body.append(note,copy)
  const detail=el('details');detail.append(el('summary','','Story details'))
  for(const i of s.links)detail.append(el('p','',i.source+' · '+i.title))
  let toggle=el('button','more','Mark unread');toggle.onclick=()=>{delete state.read[s.url];persist();modal.close()}
- body.append(detail,toggle);modal.showModal()
+ body.append(detail,toggle);modal.showModal();modal.scrollTop=0
 }
 modal.onclose=render
 function excerpt(t){return t.length>=215?t.replace(/\s+\S*$/,'')+'…':t}

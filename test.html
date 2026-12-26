@@ -39,13 +39,17 @@ window.onload=async()=>{
    watcher.observe($('#notice'),{childList:true})
   })
   if(location.search==='?live'){
-   const failures=[]
-   for(let i=1;i<$('#starter').options.length;i++){
-    $('#starter').selectedIndex=i;$('#starter').dispatchEvent(new Event('change'))
-    const done=loaded();click('#subscribe');await done
-    if($('#starter').selectedIndex!==0)failures.push($('#notice').textContent)
-   }
-   check(!failures.length,failures.join('; '))
+   const done=loaded();click('#realNews');await done
+   check($('#feeds').children.length===5&&$('#realNews').hidden,$('#notice').textContent)
+   const ready=new Promise(resolve=>frame.addEventListener('load',resolve,{once:true}))
+   click('.apply');await ready
+   check($('#live').hidden,'samples remain')
+   click('.lead .open')
+   await new Promise(resolve=>{
+    const observer=new MutationObserver(()=>{observer.disconnect();resolve()})
+    observer.observe($('#reader .note'),{childList:true})
+   })
+   check($('#reader .origin')&&$('#reader .copy').textContent.length&&$('#reader .note').textContent.includes('Text supplied'),'live article')
    await report('pass','');return await report('done','')
   }
   $('#bucketName').value='Science';click('#newBucket')
@@ -61,13 +65,21 @@ window.onload=async()=>{
   check($('#feeds select')?.value===id&&$('#notice').textContent.includes('1 story'),'RSS '+$('#notice').textContent)
   const pick=$('#feeds select')
   pick.value='hardware';pick.dispatchEvent(new Event('change'))
-  win.fetch=async()=>new win.Response('<feed xmlns="http://www.w3.org/2005/Atom"><title>Test news</title><entry><title>Orbit</title><link href="https://example.org/orbit"/></entry></feed>')
+  const longText='A long article. '.repeat(100)+'Last paragraph.'
+  win.fetch=async()=>new win.Response(`<feed xmlns="http://www.w3.org/2005/Atom"><title>Test news</title><entry><title>Orbit</title><link href="https://example.org/orbit"/><summary>Short preview</summary><content type="html"><![CDATA[<p>${longText}</p><img src="https://example.org/tracker">]]></content></entry></feed>`)
   done=loaded();click('#refreshAll');await done
   click('#export')
-  check(!(await blob.text()).includes('private=omitted'),'feed address in export')
+  check(!/private=omitted|Last paragraph/.test(await blob.text()),'feed address or body in export')
   const reload=new Promise(resolve=>frame.addEventListener('load',resolve,{once:true}))
   click('.apply');await reload
   check($('.lead h2').textContent==='Orbit'&&$('.lead .kicker').textContent==='Hardware','Atom refresh and move')
+  click('.lead .open')
+  await new Promise(resolve=>{
+   const observer=new MutationObserver(()=>{observer.disconnect();resolve()})
+   observer.observe($('#reader .note'),{childList:true})
+  })
+  check($('#reader .copy').textContent===longText&&!$('#reader img')&&$('#reader .origin').href==='https://example.org/orbit','reader text and original')
+  click('#close')
   check($(`nav [data-section="${id}"]`).textContent==='Space','persistent section')
   click('#sources');click('[aria-label="Remove Test news"]')
   check(!$('#feeds select'),'remove subscription')
